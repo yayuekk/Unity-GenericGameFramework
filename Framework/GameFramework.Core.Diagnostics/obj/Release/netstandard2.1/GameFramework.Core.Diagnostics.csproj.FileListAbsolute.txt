@@ -1,0 +1,16 @@
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\bin\Release\netstandard2.1\GameFramework.Core.Diagnostics.deps.json
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\bin\Release\netstandard2.1\GameFramework.Core.Diagnostics.dll
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\bin\Release\netstandard2.1\GameFramework.Core.Diagnostics.pdb
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\bin\Release\netstandard2.1\GameFramework.Core.Diagnostics.xml
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\bin\Release\netstandard2.1\GameFramework.Core.dll
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\bin\Release\netstandard2.1\GameFramework.Core.pdb
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\bin\Release\netstandard2.1\GameFramework.Core.xml
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\obj\Release\netstandard2.1\GameFramework.Core.Diagnostics.csproj.AssemblyReference.cache
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\obj\Release\netstandard2.1\GameFramework.Core.Diagnostics.GeneratedMSBuildEditorConfig.editorconfig
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\obj\Release\netstandard2.1\GameFramework.Core.Diagnostics.AssemblyInfoInputs.cache
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\obj\Release\netstandard2.1\GameFramework.Core.Diagnostics.AssemblyInfo.cs
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\obj\Release\netstandard2.1\GameFramework.Core.Diagnostics.csproj.CoreCompileInputs.cache
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\obj\Release\netstandard2.1\GameFram.43D3B7CB.Up2Date
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\obj\Release\netstandard2.1\GameFramework.Core.Diagnostics.dll
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\obj\Release\netstandard2.1\GameFramework.Core.Diagnostics.xml
+D:\Unity_Project\GameFramework\GameFramework\GameFramework\GameFramework.Core.Diagnostics\obj\Release\netstandard2.1\GameFramework.Core.Diagnostics.pdb

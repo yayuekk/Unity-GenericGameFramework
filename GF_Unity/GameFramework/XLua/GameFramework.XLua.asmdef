@@ -1,0 +1,17 @@
+{
+    "name": "GameFramework.XLua",
+    "rootNamespace": "GameFramework.XLua",
+    "references": [
+        "XLua",
+        "GameFramework.Unity"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

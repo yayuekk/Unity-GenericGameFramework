@@ -1,0 +1,19 @@
+{
+    "name": "GameFramework.XLua.Editor",
+    "rootNamespace": "GameFramework.XLua.EditorTools",
+    "references": [
+        "GameFramework.XLua",
+        "XLua.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

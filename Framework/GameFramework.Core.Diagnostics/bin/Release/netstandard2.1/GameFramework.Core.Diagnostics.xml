@@ -1,0 +1,912 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>GameFramework.Core.Diagnostics</name>
+    </assembly>
+    <members>
+        <member name="T:GameFramework.Diagnostics.CpuSample">
+            <summary>
+            一次 CPU 采样结果，位于 Core.Diagnostics。由宿主实现的 <see cref="T:GameFramework.Diagnostics.ICpuSampler"/> 填写，
+            值类型，不持有任何资源。
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.CpuSample.#ctor(System.Single,System.Single)">
+            <summary>创建一次 CPU 采样。构造期分配零字节。</summary>
+            <param name="usage">
+            相对占用率。Unity 填主线程帧耗时 ÷ 帧预算（0..1）；服务器填按逻辑核数归一化的
+            进程 CPU 利用率（通常 0..1）。未知时填 0，并让采样器返回 false。
+            </param>
+            <param name="frameMilliseconds">主线程一帧的 CPU 耗时，毫秒；宿主拿不到时填 0。</param>
+        </member>
+        <member name="P:GameFramework.Diagnostics.CpuSample.Usage">
+            <summary>相对占用率。0 表示空闲；服务器按逻辑核数归一化，通常 0..1。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.CpuSample.FrameMilliseconds">
+            <summary>主线程帧耗时，毫秒。宿主拿不到时为 0。</summary>
+        </member>
+        <member name="T:GameFramework.Diagnostics.GpuSample">
+            <summary>
+            一次 GPU 采样结果，位于 Core.Diagnostics。由宿主实现的 <see cref="T:GameFramework.Diagnostics.IGpuSampler"/> 填写，
+            值类型，不持有任何资源。
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.GpuSample.#ctor(System.Single,System.Single)">
+            <summary>创建一次 GPU 采样。构造期分配零字节。</summary>
+            <param name="usage">GPU 帧耗时 ÷ 帧预算，通常是 0..1；未知时填 0，并让采样器返回 false。</param>
+            <param name="frameMilliseconds">GPU 一帧的耗时，毫秒；未知时填 0。</param>
+        </member>
+        <member name="P:GameFramework.Diagnostics.GpuSample.Usage">
+            <summary>GPU 帧耗时 ÷ 帧预算。无 GPU 数据的宿主不应产生采样结果。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.GpuSample.FrameMilliseconds">
+            <summary>GPU 帧耗时，毫秒。未知时为 0。</summary>
+        </member>
+        <member name="T:GameFramework.Diagnostics.ICpuSampler">
+            <summary>
+            CPU 采样端口，位于 Core.Diagnostics。由宿主实现：Unity 填主线程帧预算占用率，
+            服务器和桌面可以填进程 CPU 利用率。由 <see cref="T:GameFramework.Diagnostics.PerformanceMonitor"/> 在每拍到达采样间隔时调用。
+            <para>
+            实现只在主拍被调用，不需要加锁。实现自己管理寿命，监控器不释放它。
+            读不到数据时返回 false，不要把失败当成 0 占用；<see cref="P:GameFramework.Diagnostics.ICpuSampler.IsSupported"/> 如实报告能力。
+            </para>
+            </summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.ICpuSampler.IsSupported">
+            <summary>当前平台是否能提供 CPU 数据。无 CPU 计数的宿主返回 false。</summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.ICpuSampler.TryGetSample(GameFramework.Diagnostics.CpuSample@)">
+            <summary>
+            取一次 CPU 采样。由主拍调用；返回 false 时监控器把这一次记为
+            <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>，不抛异常。
+            </summary>
+            <param name="sample">成功时写入采样结果；失败时写入默认值。</param>
+            <returns>取到有效数据时返回 true。</returns>
+        </member>
+        <member name="T:GameFramework.Diagnostics.IGpuSampler">
+            <summary>
+            GPU 采样端口，位于 Core.Diagnostics。Unity 层用 <c>FrameTimingManager</c> 实现，
+            服务器用空实现并把 <see cref="P:GameFramework.Diagnostics.IGpuSampler.IsSupported"/> 返回 false。
+            由 <see cref="T:GameFramework.Diagnostics.PerformanceMonitor"/> 在每拍到达采样间隔时调用。
+            <para>
+            实现只在主拍被调用，不需要加锁。实现自己管理寿命，监控器不释放它。
+            没有 GPU 数据的宿主必须让 <see cref="P:GameFramework.Diagnostics.IGpuSampler.IsSupported"/> 返回 false，
+            让调用方明确知道缺的是能力而不是零压力。
+            </para>
+            </summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.IGpuSampler.IsSupported">
+            <summary>当前平台是否能提供 GPU 耗时。无 GPU 或平台不开放时返回 false。</summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.IGpuSampler.TryGetSample(GameFramework.Diagnostics.GpuSample@)">
+            <summary>
+            取一次 GPU 采样。由主拍调用；返回 false 时监控器把这一次记为
+            <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>，不抛异常。
+            </summary>
+            <param name="sample">成功时写入采样结果；失败时写入默认值。</param>
+            <returns>取到有效 GPU 数据时返回 true。</returns>
+        </member>
+        <member name="T:GameFramework.Diagnostics.IMemorySampler">
+            <summary>
+            内存采样端口，位于 Core.Diagnostics。桌面和服务器可以直接用
+            <see cref="T:GameFramework.Diagnostics.ProcessMemorySampler"/>，Unity 用自己的采样器读取 GC 与 Profiler 计数。
+            由 <see cref="T:GameFramework.Diagnostics.PerformanceMonitor"/> 在每拍到达采样间隔时调用。
+            <para>
+            实现只在主拍被调用，不需要加锁。实现自己管理寿命，监控器不释放它。
+            即使不装采样器，监控器也会用 <c>GC.GetTotalMemory(false)</c> 兜底，
+            所以托管内存始终有数据。
+            </para>
+            </summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.IMemorySampler.IsSupported">
+            <summary>当前平台是否能提供内存数据。</summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.IMemorySampler.TryGetSample(GameFramework.Diagnostics.MemorySample@)">
+            <summary>
+            取一次内存采样。由主拍调用；返回 false 时监控器退回只看托管堆。
+            </summary>
+            <param name="sample">成功时写入采样结果；失败时写入默认值。</param>
+            <returns>取到有效数据时返回 true。</returns>
+        </member>
+        <member name="T:GameFramework.Diagnostics.IPerformancePressureObserver">
+            <summary>
+            性能压力变化观察者，位于 Core.Diagnostics。由业务或 Runtime 实现，
+            用 <see cref="M:GameFramework.Diagnostics.PerformanceMonitor.Subscribe(GameFramework.Diagnostics.IPerformancePressureObserver)"/> 注册，在任一指标等级变化时被主拍同步回调。
+            <para>
+            回调里禁止做重活、加载资源或再次进入 <see cref="M:GameFramework.Diagnostics.PerformanceMonitor.Tick(System.Single)"/>。
+            按等级变化触发，不是每帧触发；参数用 <c>in</c> 传递，不产生装箱。
+            回调抛出的异常由监控器捕获，不会打断 Tick，也不会自动移除观察者。
+            </para>
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.IPerformancePressureObserver.OnPressureChanged(GameFramework.Diagnostics.PerformancePressureState@)">
+            <summary>
+            压力等级发生变化时在主拍调用。初始采样也会触发一次。
+            </summary>
+            <param name="state">最新的三项压力，只在本次回调期间有效，调用方需要保存时自己拷贝。</param>
+        </member>
+        <member name="T:GameFramework.Diagnostics.MemorySample">
+            <summary>
+            一次内存采样结果，位于 Core.Diagnostics。由宿主实现的 <see cref="T:GameFramework.Diagnostics.IMemorySampler"/> 填写，
+            值类型，所有字段单位都是字节。未知字段填 0，不填负数。
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.MemorySample.#ctor(System.Int64,System.Int64,System.Int64,System.Int64,System.Int64)">
+            <summary>创建一次内存采样。构造期分配零字节。</summary>
+            <param name="managedHeapBytes">GC 托管堆已用字节数，未知填 0。</param>
+            <param name="totalAllocatedBytes">引擎或进程统计的总分配字节数，未知填 0。</param>
+            <param name="totalReservedBytes">已向系统预留的字节数，未知填 0。</param>
+            <param name="workingSetBytes">进程工作集字节数，未知填 0。</param>
+            <param name="systemMemoryBytes">设备物理内存字节数，未知填 0。</param>
+        </member>
+        <member name="P:GameFramework.Diagnostics.MemorySample.ManagedHeapBytes">
+            <summary>GC 托管堆已用字节数。由采样器写入，随每次采样刷新。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.MemorySample.TotalAllocatedBytes">
+            <summary>引擎或进程统计的总分配字节数。未知时为 0。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.MemorySample.TotalReservedBytes">
+            <summary>已向系统预留的字节数。未知时为 0。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.MemorySample.WorkingSetBytes">
+            <summary>进程工作集字节数。Unity 拿不到时为 0。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.MemorySample.SystemMemoryBytes">
+            <summary>设备物理内存字节数。用于判断预算是否合理，不参与压力分级。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.MemorySample.UsageBytes">
+            <summary>
+            压力分级实际使用的字节数。按「工作集 → 总分配 → 托管堆」的顺序取第一个大于 0 的值，
+            三个都为 0 时返回 0。纯读取，不分配。
+            </summary>
+        </member>
+        <member name="T:GameFramework.Diagnostics.PerformanceMonitor">
+            <summary>
+            性能监控器，位于 Core.Diagnostics。把宿主注入的 CPU、GPU、内存采样器聚合成压力等级和
+            <see cref="T:GameFramework.Diagnostics.PerformanceSample"/>，用预分配的环形缓冲保存历史，对上提供当前值、区间统计和压力变化通知。
+            由 Runtime 组合根在启动时创建并持有，随进程存活；退出时丢弃实例即可，本类型没有需要释放的原生资源。
+            <para>
+            驱动：Runtime 每拍调用 <see cref="M:GameFramework.Diagnostics.PerformanceMonitor.Tick(System.Single)"/>。未到采样间隔时只做几次浮点累加，不读采样器、不分配；
+            到达间隔后生成一个样本并写环形缓冲。阈值、回差和内存预算在构造时确定，运行期不再分配。
+            </para>
+            <para>
+            线程：只允许主拍调用全部成员，没有锁，也不使用 <c>Interlocked</c>。
+            采样器只在主拍被调用；观察者在主拍同步回调，某个观察者抛异常会被捕获并写一条 Warning。
+            </para>
+            </summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._cpu">
+            <summary>CPU 采样器，可为 null。由宿主创建和释放，本类型不 Dispose 它。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._gpu">
+            <summary>GPU 采样器，可为 null。由宿主创建和释放，本类型不 Dispose 它。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._memory">
+            <summary>内存采样器，可为 null。为 null 时用托管堆兜底。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._options">
+            <summary>构造时保存的只读选项。运行期不改，历史数组按它的容量一次分配。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._cpuThresholds">
+            <summary>CPU 阈值副本。从选项取出后不再读取选项。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._gpuThresholds">
+            <summary>GPU 阈值副本。从选项取出后不再读取选项。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._memoryThresholds">
+            <summary>内存阈值副本。从选项取出后不再读取选项。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._history">
+            <summary>
+            历史样本环形缓冲。构造时按 <see cref="P:GameFramework.Diagnostics.PerformanceMonitorOptions.HistoryCapacity"/> 一次分配，
+            覆盖旧样本，不扩容；实例存活期间一直持有。
+            </summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._frameScratch">
+            <summary>
+            计算分位数用的帧耗时 scratch 数组。构造时和历史缓冲同容量，只在
+            <see cref="M:GameFramework.Diagnostics.PerformanceMonitor.TryGetStats(System.Single,GameFramework.Diagnostics.PerformanceStats@)"/> 里原地排序，不分配新数组。
+            </summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._observers">
+            <summary>观察者数组。构造时按选项容量分配；订阅和退订只在冷路径改它。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._observerCount">
+            <summary>当前观察者数量。只由 <see cref="M:GameFramework.Diagnostics.PerformanceMonitor.Subscribe(GameFramework.Diagnostics.IPerformancePressureObserver)"/> 和 <see cref="M:GameFramework.Diagnostics.PerformanceMonitor.Unsubscribe(GameFramework.Diagnostics.IPerformancePressureObserver)"/> 修改。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._historyHead">
+            <summary>环形缓冲下一次写入位置。写入后对容量取模。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._historyCount">
+            <summary>环形缓冲里的有效样本数量，最大等于容量。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._sampleCount">
+            <summary>累加的总样本数量，<see cref="M:GameFramework.Diagnostics.PerformanceMonitor.ClearHistory"/> 时清零。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._samplerFailureCount">
+            <summary>采样器抛异常的总次数。失败只计数和记一条 Warning，不打断 Tick。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._accumulatedSeconds">
+            <summary>距上次采样的秒数。达到采样间隔时清零。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._clockSeconds">
+            <summary>监控器创建以来的秒数，用作样本时间戳。只增不减。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._windowFrameSeconds">
+            <summary>当前采样窗口内累加的帧耗时秒数，采样后清零。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._windowFrameCount">
+            <summary>当前采样窗口内的帧数，采样后清零。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._current">
+            <summary>最近一次采样快照。没有样本时是默认值。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._cpuPressure">
+            <summary>最近一次 CPU 压力等级。Unknown 表示没有数据。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._gpuPressure">
+            <summary>最近一次 GPU 压力等级。Unknown 表示没有数据。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._memoryPressure">
+            <summary>最近一次内存压力等级。Unknown 表示没有数据。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._overallPressure">
+            <summary>最近一次三项压力里的最高等级，忽略 Unknown。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._cpuFailureLogged">
+            <summary>CPU 采样器是否已经记过失败日志。只记一次，避免每秒刷屏。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._gpuFailureLogged">
+            <summary>GPU 采样器是否已经记过失败日志。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformanceMonitor._memoryFailureLogged">
+            <summary>内存采样器是否已经记过失败日志。</summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.#ctor(GameFramework.Diagnostics.ICpuSampler,GameFramework.Diagnostics.IGpuSampler,GameFramework.Diagnostics.IMemorySampler)">
+            <summary>
+            用默认选项创建监控器：1 秒采样、120 个样本、默认阈值、512 MB 内存预算。
+            三个采样器都可以为 null；CPU 和 GPU 为 null 时对应压力始终为
+            <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>，内存用托管堆兜底。
+            </summary>
+            <param name="cpu">CPU 采样器，可为 null；本类型不持有所有权，也不释放它。</param>
+            <param name="gpu">GPU 采样器，可为 null；无 GPU 的宿主传 null。</param>
+            <param name="memory">内存采样器，可为 null；为 null 时退回 <c>GC.GetTotalMemory(false)</c>。</param>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.#ctor(GameFramework.Diagnostics.ICpuSampler,GameFramework.Diagnostics.IGpuSampler,GameFramework.Diagnostics.IMemorySampler,GameFramework.Diagnostics.PerformanceMonitorOptions@)">
+            <summary>
+            用显式选项创建监控器。历史数组、scratch 数组和观察者数组在这里一次分配，
+            属于启动期长生命；之后不再扩容。三个采样器都由宿主持有，本类型不释放它们。
+            </summary>
+            <param name="cpu">CPU 采样器，可为 null；本类型不持有所有权，也不释放它。</param>
+            <param name="gpu">GPU 采样器，可为 null；无 GPU 的宿主传 null。</param>
+            <param name="memory">内存采样器，可为 null；为 null 时退回 <c>GC.GetTotalMemory(false)</c>。</param>
+            <param name="options">采样间隔、容量、阈值、内存预算和回差，构造后只读。</param>
+            <exception cref="T:System.ArgumentOutOfRangeException">
+            选项无效，例如未使用 <see cref="P:GameFramework.Diagnostics.PerformanceMonitorOptions.Default"/> 而直接传入默认结构体。
+            </exception>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitor.Options">
+            <summary>构造时保存的选项副本。纯读取，不分配。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitor.Current">
+            <summary>最近一次采样快照。还没有采到样本时是默认值，各项压力为 Unknown。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitor.CpuPressure">
+            <summary>最近一次 CPU 压力。没有 CPU 数据时为 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitor.GpuPressure">
+            <summary>最近一次 GPU 压力。没有 GPU 数据时为 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitor.MemoryPressure">
+            <summary>最近一次内存压力。没有预算或数据时为 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitor.OverallPressure">
+            <summary>
+            当前总体压力，取三项最大并忽略 Unknown。第一个样本之前为
+            <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>；采样后全未知时为 Normal。
+            </summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitor.IsCpuSupported">
+            <summary>宿主是否声明了可用的 CPU 采样器。只读能力查询，不触发采样。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitor.IsGpuSupported">
+            <summary>宿主是否声明了可用的 GPU 采样器。只读能力查询，不触发采样。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitor.IsMemorySupported">
+            <summary>宿主是否装了内存采样器。false 不代表没有内存数据，监控器仍会用托管堆兜底。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitor.SampleCount">
+            <summary>累加的总样本数量。<see cref="M:GameFramework.Diagnostics.PerformanceMonitor.ClearHistory"/> 时清零。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitor.SamplerFailureCount">
+            <summary>采样器抛异常并被捕获的次数。用于发现写坏了的宿主采样器。</summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.Tick(System.Single)">
+            <summary>
+            推进一帧。累加帧统计和采样计时；到达
+            <see cref="P:GameFramework.Diagnostics.PerformanceMonitorOptions.SampleIntervalSeconds"/> 时读采样器并生成样本。
+            主拍调用；非正数、NaN 和无穷大的 delta 被忽略。未到采样点时零分配。
+            </summary>
+            <param name="deltaSeconds">本帧耗时秒数，通常来自宿主的非缩放时间。</param>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.IsPressureAtMost(GameFramework.Diagnostics.PerformancePressure)">
+            <summary>
+            查询总体压力是否不高于给定上限，用于「现在能不能做某件事」的快速判断。
+            第一个样本之前 Unknown 也返回 true，避免启动阶段被误判为压力过高。
+            主拍调用，零分配。
+            </summary>
+            <param name="limit">允许的最高压力，通常传 Normal 到 Critical。</param>
+            <returns>总体压力小于等于上限时返回 true。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.GetBudgetFactor">
+            <summary>
+            取当前总体压力对应的预算系数，等价于 <c>OverallPressure.ToBudgetFactor()</c>。
+            主拍调用，零分配。
+            </summary>
+            <returns>0.15 到 1 之间的系数。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.TryGetStats(System.Single,GameFramework.Diagnostics.PerformanceStats@)">
+            <summary>
+            统计最近一段时间的性能数据。窗口按最新样本的时间戳往前推；窗口小于等于 0 时统计全部历史。
+            分位数在预分配数组里排序，属于冷路径，不分配。没有样本时返回 false。
+            </summary>
+            <param name="windowSeconds">窗口秒数，小于等于 0 表示全部历史。</param>
+            <param name="stats">成功时写入统计结果；失败时写入默认值。</param>
+            <returns>窗口内至少有一个样本时返回 true。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.CopyRecentSamples(System.Span{GameFramework.Diagnostics.PerformanceSample})">
+            <summary>
+            把环形缓冲里的样本按**从新到旧**写进调用方提供的区域，最多写
+            <c>destination.Length</c> 个。冷路径，不分配，不修改监控器状态。
+            典型用途是画曲线或写诊断快照。
+            </summary>
+            <param name="destination">调用方拥有的目标区域，监控器不保留引用。</param>
+            <returns>写入的样本数量。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.Subscribe(GameFramework.Diagnostics.IPerformancePressureObserver)">
+            <summary>
+            注册压力变化观察者。重复注册同一实例是空操作；容量满时返回 false，不扩容。
+            冷路径，线性查重，不分配。本类型不持有观察者的所有权，退订由调用方负责。
+            </summary>
+            <param name="observer">要注册的观察者，不得为 null；本类型只保存引用。</param>
+            <returns>注册成功或已存在时返回 true；容量已满返回 false。</returns>
+            <exception cref="T:System.ArgumentNullException"><paramref name="observer"/> 为 null。</exception>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.Unsubscribe(GameFramework.Diagnostics.IPerformancePressureObserver)">
+            <summary>
+            退订压力变化观察者，保持其余观察者的注册顺序。冷路径，不分配。
+            </summary>
+            <param name="observer">要退订的观察者。null 或未注册时返回 false。</param>
+            <returns>找到并移除时返回 true。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.ClearHistory">
+            <summary>
+            清空历史样本、当前快照和窗口累加值，保留采样器、阈值、观察者和累计时钟。
+            切场景或重新开始时调用，属于冷路径。清空后 <see cref="P:GameFramework.Diagnostics.PerformanceMonitor.OverallPressure"/> 回到 Unknown。
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.TakeSample">
+            <summary>
+            生成一个样本：读三项采样器、分级、写环形缓冲，并在等级变化时通知观察者。
+            只由 <see cref="M:GameFramework.Diagnostics.PerformanceMonitor.Tick(System.Single)"/> 在采样点调用，不分配。
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.TrySampleCpu(GameFramework.Diagnostics.CpuSample@)">
+            <summary>
+            读 CPU 采样器。异常按没有数据处理并计数；只有第一次失败写 Warning。
+            由主拍调用，失败路径的日志属于冷路径。
+            </summary>
+            <param name="sample">成功时写入采样结果；失败时写入默认值。</param>
+            <returns>取到数据时返回 true。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.TrySampleGpu(GameFramework.Diagnostics.GpuSample@)">
+            <summary>
+            读 GPU 采样器。异常按没有数据处理并计数；只有第一次失败写 Warning。
+            由主拍调用，失败路径的日志属于冷路径。
+            </summary>
+            <param name="sample">成功时写入采样结果；失败时写入默认值。</param>
+            <returns>取到数据时返回 true。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.TrySampleMemory(GameFramework.Diagnostics.MemorySample@)">
+            <summary>
+            读内存采样器。没有装采样器或采样失败时，用 <c>GC.GetTotalMemory(false)</c> 生成
+            只含托管堆的样本，保证内存压力开箱可用。异常按没有数据处理并计数。
+            </summary>
+            <param name="sample">总是写入一份可用样本；失败时只含托管堆。</param>
+            <returns>使用了宿主采样器时返回 true；托管堆兜底时返回 false。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.RecordSamplerFailure(System.Boolean@,System.String,System.Exception)">
+            <summary>
+            记录一次采样器失败。异常只在第一次记日志，后续只累加计数，避免每秒刷屏。
+            主拍调用，日志路径属于冷路径。
+            </summary>
+            <param name="logged">该采样器的首次失败标记，写 true 后不再记日志。</param>
+            <param name="samplerName">采样器名字，用于日志。</param>
+            <param name="exception">采样器抛出的异常，只用于首次日志。</param>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.ApplyHysteresis(System.Single,GameFramework.Diagnostics.PressureThresholds@,GameFramework.Diagnostics.PerformancePressure)">
+            <summary>
+            按新数值和上一次等级计算等级。升级立即生效；降级要求低于上一级阈值减
+            <see cref="P:GameFramework.Diagnostics.PerformanceMonitorOptions.PressureHysteresis"/>，避免在阈值边缘抖动。
+            </summary>
+            <param name="value">本次指标比值；NaN 表示没有数据。</param>
+            <param name="thresholds">该指标的阈值。</param>
+            <param name="previous">上一次等级。</param>
+            <returns>本次应使用的等级。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.ThresholdFor(GameFramework.Diagnostics.PressureThresholds@,GameFramework.Diagnostics.PerformancePressure)">
+            <summary>
+            取某个等级对应的阈值下界，用于计算降级回差。
+            </summary>
+            <param name="thresholds">该指标的阈值。</param>
+            <param name="pressure">要取阈值的等级。</param>
+            <returns>等级对应的下界；Normal 和 Unknown 返回 0。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.SanitizeUsage(System.Single)">
+            <summary>
+            把宿主返回的占用率限制在合理范围：NaN 和负数按 0，正无穷按 1。
+            宿主偶尔给出略大于 1 的归一化值时保留，不做上限截断。
+            </summary>
+            <param name="usage">宿主返回的占用率。</param>
+            <returns>可用于分级和保存的占用率。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.Percentile(System.Int32,System.Single)">
+            <summary>
+            在已排序的 scratch 数组里取百分位，使用最近秩法。不分配。
+            </summary>
+            <param name="count">已排序元素数量，必须大于 0。</param>
+            <param name="percentile">0..1 的百分位。</param>
+            <returns>对应该百分位的帧耗时。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitor.NotifyPressureChanged(GameFramework.Diagnostics.PerformancePressureState@)">
+            <summary>
+            按注册顺序通知观察者。单个观察者抛异常会被捕获并写一条 Warning，不影响其它观察者或 Tick。
+            只在等级变化时调用，属于冷路径；参数用 <c>in</c> 传递，不装箱。
+            </summary>
+            <param name="state">最新的三项压力，只在本次通知期间有效。</param>
+        </member>
+        <member name="T:GameFramework.Diagnostics.PerformanceMonitorOptions">
+            <summary>
+            <see cref="T:GameFramework.Diagnostics.PerformanceMonitor"/> 的构造选项，位于 Core.Diagnostics。由 Runtime 组合根在启动时
+            填写一次，监控器构造后只读。值类型，不持有资源。
+            <para>
+            默认实例（全 0）不合法，监控器构造时会校验并抛异常；请使用 <see cref="P:GameFramework.Diagnostics.PerformanceMonitorOptions.Default"/>
+            或显式传参。所有字段校验在构造期完成，运行期不再判断。
+            </para>
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceMonitorOptions.#ctor(System.Single,System.Int32,GameFramework.Diagnostics.PerformanceThresholds,System.Int64,System.Single,System.Int32)">
+            <summary>创建一组监控选项。构造期分配零字节。</summary>
+            <param name="sampleIntervalSeconds">采样间隔秒数，必须是大于 0 的有限值。</param>
+            <param name="historyCapacity">历史样本环形缓冲容量，必须大于等于 2。</param>
+            <param name="thresholds">CPU、GPU、内存三组压力阈值。</param>
+            <param name="memoryBudgetBytes">内存预算字节数，必须大于等于 0；0 表示不评内存压力。</param>
+            <param name="pressureHysteresis">降级回差，必须是大于等于 0 的有限值；默认 0.05。</param>
+            <param name="observerCapacity">观察者数组容量，必须大于等于 1；默认 8。</param>
+            <exception cref="T:System.ArgumentOutOfRangeException">
+            采样间隔不是正的有限数、历史容量小于 2、内存预算为负、回差不是非负有限值或观察者容量小于 1。
+            </exception>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitorOptions.Default">
+            <summary>
+            默认选项：1 秒采样、120 个历史样本、<see cref="P:GameFramework.Diagnostics.PerformanceThresholds.Default"/>、
+            512 MB 内存预算、0.05 回差、8 个观察者。每次读取返回一份新结构体，不分配。
+            </summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitorOptions.SampleIntervalSeconds">
+            <summary>采样间隔秒数。达到这个间隔才读采样器并生成新样本。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitorOptions.HistoryCapacity">
+            <summary>历史样本环形缓冲容量。决定趋势窗口最长能回看多少秒。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitorOptions.Thresholds">
+            <summary>CPU、GPU、内存三组压力阈值。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitorOptions.MemoryBudgetBytes">
+            <summary>内存预算字节数。0 表示不评内存压力。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitorOptions.PressureHysteresis">
+            <summary>降级回差。升级立即生效，降级要低于上一级阈值减这个值。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceMonitorOptions.ObserverCapacity">
+            <summary>观察者数组容量。满了以后 <see cref="M:GameFramework.Diagnostics.PerformanceMonitor.Subscribe(GameFramework.Diagnostics.IPerformancePressureObserver)"/> 返回 false。</summary>
+        </member>
+        <member name="T:GameFramework.Diagnostics.PerformancePressure">
+            <summary>
+            性能压力等级，位于 Core.Diagnostics。由 <see cref="T:GameFramework.Diagnostics.PerformanceMonitor"/> 按阈值给 CPU、GPU、
+            内存分别评级，业务据此决定这一帧做多少事、资源一次加载多少。
+            <para>
+            数值越大压力越高。<see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/> 表示宿主不支持或还没有采到数据，不能当成零压力。
+            全部指标都是 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/> 时总体压力按 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Normal"/> 处理，避免没有数据就降档。
+            </para>
+            </summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformancePressure.Unknown">
+            <summary>没有数据：宿主不支持、采样失败或尚未采到第一个样本。不参与取最大值。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformancePressure.Normal">
+            <summary>正常。业务按正常预算运行。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformancePressure.Elevated">
+            <summary>略有压力。建议按预算系数降低非关键工作。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformancePressure.High">
+            <summary>压力明显。建议减少资源加载、特效和同时运行的任务。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.PerformancePressure.Critical">
+            <summary>接近上限。建议只保留关键工作，其余延后。</summary>
+        </member>
+        <member name="T:GameFramework.Diagnostics.PerformancePressureExtensions">
+            <summary>
+            <see cref="T:GameFramework.Diagnostics.PerformancePressure"/> 的映射帮助方法，位于 Core.Diagnostics。
+            只做纯计算，不读历史、不改变状态，可以在主拍或冷路径直接调用。
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformancePressureExtensions.ToBudgetFactor(GameFramework.Diagnostics.PerformancePressure)">
+            <summary>
+            把压力等级映射成业务可以直接乘的预算系数：<see cref="F:GameFramework.Diagnostics.PerformancePressure.Normal"/> 和
+            <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/> 为 1，<see cref="F:GameFramework.Diagnostics.PerformancePressure.Elevated"/> 为 0.7，
+            <see cref="F:GameFramework.Diagnostics.PerformancePressure.High"/> 为 0.4，<see cref="F:GameFramework.Diagnostics.PerformancePressure.Critical"/> 为 0.15。
+            只给系数，不替业务决定削减哪些工作。
+            </summary>
+            <param name="pressure">要映射的压力等级。</param>
+            <returns>0.15 到 1 之间的系数。</returns>
+        </member>
+        <member name="T:GameFramework.Diagnostics.PerformancePressureState">
+            <summary>
+            三项当前压力等级，位于 Core.Diagnostics。由 <see cref="T:GameFramework.Diagnostics.PerformanceMonitor"/> 在等级变化时构造，
+            通过 <see cref="T:GameFramework.Diagnostics.IPerformancePressureObserver"/> 以 <c>in</c> 参数传递，不装箱。
+            值类型，调用方可以任意拷贝。
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformancePressureState.#ctor(GameFramework.Diagnostics.PerformancePressure,GameFramework.Diagnostics.PerformancePressure,GameFramework.Diagnostics.PerformancePressure)">
+            <summary>创建一份压力状态。构造期分配零字节。</summary>
+            <param name="cpu">CPU 压力。</param>
+            <param name="gpu">GPU 压力。</param>
+            <param name="memory">内存压力。</param>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformancePressureState.Cpu">
+            <summary>CPU 压力等级。没有 CPU 数据时为 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformancePressureState.Gpu">
+            <summary>GPU 压力等级。没有 GPU 数据时为 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformancePressureState.Memory">
+            <summary>内存压力等级。没有内存预算或没有数据时为 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformancePressureState.Overall">
+            <summary>三项取最大值，忽略 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>；全未知时为 Normal。</summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformancePressureState.Combine(GameFramework.Diagnostics.PerformancePressure,GameFramework.Diagnostics.PerformancePressure,GameFramework.Diagnostics.PerformancePressure)">
+            <summary>
+            取三项压力中的最大值，<see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/> 不参与比较。
+            纯计算，不分配。
+            </summary>
+            <param name="cpu">CPU 压力。</param>
+            <param name="gpu">GPU 压力。</param>
+            <param name="memory">内存压力。</param>
+            <returns>三项里最高的已知等级；全未知时返回 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Normal"/>。</returns>
+        </member>
+        <member name="T:GameFramework.Diagnostics.PerformanceSample">
+            <summary>
+            一次性能采样的只读快照，位于 Core.Diagnostics。由 <see cref="T:GameFramework.Diagnostics.PerformanceMonitor"/> 生成，
+            保存在监控器的环形缓冲里。值类型，不引用采样器或引擎对象。
+            <para>
+            <see cref="P:GameFramework.Diagnostics.PerformanceSample.HasCpu"/>、<see cref="P:GameFramework.Diagnostics.PerformanceSample.HasGpu"/>、<see cref="P:GameFramework.Diagnostics.PerformanceSample.HasMemory"/> 区分「没有数据」和「占用为 0」；
+            对应的压力是 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/> 时，占用字段不可信。
+            </para>
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceSample.#ctor(System.Double,System.Single,System.Int32,System.Single,System.Single,System.Boolean,System.Single,System.Single,System.Boolean,GameFramework.Diagnostics.MemorySample@,System.Boolean,GameFramework.Diagnostics.PerformancePressure,GameFramework.Diagnostics.PerformancePressure,GameFramework.Diagnostics.PerformancePressure,GameFramework.Diagnostics.PerformancePressure)">
+            <summary>创建一份采样快照。只由监控器调用，调用方不再持有任何外部资源。</summary>
+            <param name="timestampSeconds">距监控器创建的秒数。</param>
+            <param name="frameMilliseconds">本采样窗口内的平均帧耗时，毫秒。</param>
+            <param name="frameCount">本采样窗口包含的帧数。</param>
+            <param name="cpuUsage">CPU 相对占用率，见 <see cref="P:GameFramework.Diagnostics.CpuSample.Usage"/>。</param>
+            <param name="cpuFrameMilliseconds">主线程 CPU 帧耗时，毫秒；未知填 0。</param>
+            <param name="hasCpu">本次是否取到 CPU 数据。</param>
+            <param name="gpuUsage">GPU 帧耗时 ÷ 帧预算。</param>
+            <param name="gpuFrameMilliseconds">GPU 帧耗时，毫秒；未知填 0。</param>
+            <param name="hasGpu">本次是否取到 GPU 数据。</param>
+            <param name="memory">内存采样，值拷贝。</param>
+            <param name="hasMemory">本次是否有内存采样器数据；false 表示退回只看托管堆。</param>
+            <param name="cpuPressure">CPU 压力等级。</param>
+            <param name="gpuPressure">GPU 压力等级。</param>
+            <param name="memoryPressure">内存压力等级。</param>
+            <param name="overallPressure">三项压力取最大值，忽略 Unknown。</param>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.TimestampSeconds">
+            <summary>距监控器创建时的秒数。由监控器维护，只在主拍单调增加。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.FrameMilliseconds">
+            <summary>本采样窗口内的平均帧耗时，毫秒。窗口帧数为 0 时为 0。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.FrameCount">
+            <summary>本采样窗口包含的帧数。用于判断帧耗时平均值的可信度。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.CpuUsage">
+            <summary>CPU 相对占用率。<see cref="P:GameFramework.Diagnostics.PerformanceSample.HasCpu"/> 为 false 时无意义。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.CpuFrameMilliseconds">
+            <summary>主线程 CPU 帧耗时，毫秒。宿主拿不到时为 0。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.HasCpu">
+            <summary>本次是否取到 CPU 数据。<see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/> 表示没取到。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.GpuUsage">
+            <summary>GPU 帧耗时 ÷ 帧预算。<see cref="P:GameFramework.Diagnostics.PerformanceSample.HasGpu"/> 为 false 时无意义。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.GpuFrameMilliseconds">
+            <summary>GPU 帧耗时，毫秒。未知时为 0。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.HasGpu">
+            <summary>本次是否取到 GPU 数据。无 GPU 的宿主始终为 false。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.Memory">
+            <summary>本次内存采样。监控器用 <c>GC.GetTotalMemory(false)</c> 兜底时，只有托管堆字段有值。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.HasMemory">
+            <summary>本次是否使用了宿主的 <see cref="T:GameFramework.Diagnostics.IMemorySampler"/>；false 表示托管堆兜底。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.CpuPressure">
+            <summary>CPU 压力等级。没有 CPU 数据时为 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.GpuPressure">
+            <summary>GPU 压力等级。没有 GPU 数据时为 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.MemoryPressure">
+            <summary>内存压力等级。内存预算为 0 或没有数据时为 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.OverallPressure">
+            <summary>三项压力取最大值，忽略 <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceSample.AverageFps">
+            <summary>
+            平均 FPS，等于 <c>1000 / FrameMilliseconds</c>；帧耗时小于等于 0 时返回 0。
+            纯计算，不分配。
+            </summary>
+        </member>
+        <member name="T:GameFramework.Diagnostics.PerformanceStats">
+            <summary>
+            时间窗口内的性能统计，位于 Core.Diagnostics。由
+            <see cref="M:GameFramework.Diagnostics.PerformanceMonitor.TryGetStats(System.Single,GameFramework.Diagnostics.PerformanceStats@)"/> 在预分配的 scratch 数组里计算，属于冷路径结果。
+            值类型，不持有任何集合。
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceStats.#ctor(System.Int32,System.Single,System.Single,System.Single,System.Single,System.Single,System.Single,System.Single,System.Single,System.Single,System.Single,System.Int64,System.Int64,System.Int64,System.Int64)">
+            <summary>创建一份统计结果。只由监控器调用。</summary>
+            <param name="sampleCount">参与统计的采样数量，至少为 1。</param>
+            <param name="averageFrameMilliseconds">平均帧耗时，毫秒。</param>
+            <param name="minFrameMilliseconds">最小帧耗时，毫秒。</param>
+            <param name="maxFrameMilliseconds">最大帧耗时，毫秒。</param>
+            <param name="p50FrameMilliseconds">帧耗时第 50 百分位，毫秒。</param>
+            <param name="p95FrameMilliseconds">帧耗时第 95 百分位，毫秒。</param>
+            <param name="p99FrameMilliseconds">帧耗时第 99 百分位，毫秒。</param>
+            <param name="averageCpuUsage">CPU 占用平均值，只统计有 CPU 数据的采样。</param>
+            <param name="maxCpuUsage">CPU 占用最大值。</param>
+            <param name="averageGpuUsage">GPU 占用平均值，只统计有 GPU 数据的采样。</param>
+            <param name="maxGpuUsage">GPU 占用最大值。</param>
+            <param name="averageManagedHeapBytes">托管堆平均值，字节。</param>
+            <param name="maxManagedHeapBytes">托管堆峰值，字节。</param>
+            <param name="averageWorkingSetBytes">工作集平均值，字节；没有数据的采样不参与。</param>
+            <param name="maxWorkingSetBytes">工作集峰值，字节。</param>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.SampleCount">
+            <summary>参与统计的采样数量。为 0 表示窗口内没有样本。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.AverageFrameMilliseconds">
+            <summary>平均帧耗时，毫秒。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.MinFrameMilliseconds">
+            <summary>最小帧耗时，毫秒。越小说明越快，不是压力峰值。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.MaxFrameMilliseconds">
+            <summary>最大帧耗时，毫秒。用于找卡顿。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.P50FrameMilliseconds">
+            <summary>帧耗时第 50 百分位，毫秒。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.P95FrameMilliseconds">
+            <summary>帧耗时第 95 百分位，毫秒。比平均值更能反映卡顿。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.P99FrameMilliseconds">
+            <summary>帧耗时第 99 百分位，毫秒。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.AverageFps">
+            <summary>平均 FPS，等于 <c>1000 / AverageFrameMilliseconds</c>；平均帧耗时小于等于 0 时为 0。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.AverageCpuUsage">
+            <summary>有 CPU 数据的采样里，CPU 占用的平均值。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.MaxCpuUsage">
+            <summary>有 CPU 数据的采样里，CPU 占用的最大值。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.AverageGpuUsage">
+            <summary>有 GPU 数据的采样里，GPU 占用的平均值。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.MaxGpuUsage">
+            <summary>有 GPU 数据的采样里，GPU 占用的最大值。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.AverageManagedHeapBytes">
+            <summary>托管堆平均值，字节。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.MaxManagedHeapBytes">
+            <summary>托管堆峰值，字节。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.AverageWorkingSetBytes">
+            <summary>工作集平均值，字节；没有工作集数据的采样不参与，全部没有时为 0。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceStats.MaxWorkingSetBytes">
+            <summary>工作集峰值，字节；没有工作集数据时为 0。</summary>
+        </member>
+        <member name="T:GameFramework.Diagnostics.PerformanceThresholds">
+            <summary>
+            CPU、GPU、内存三组压力阈值，位于 Core.Diagnostics。由宿主在
+            <see cref="T:GameFramework.Diagnostics.PerformanceMonitorOptions"/> 里设置，监控器只在构造时读取一次并保存副本。
+            <para>
+            值类型。默认实例的三组阈值都是 0，表示都不配置；项目应使用
+            <see cref="P:GameFramework.Diagnostics.PerformanceThresholds.Default"/> 或显式传入自己的三组 <see cref="T:GameFramework.Diagnostics.PressureThresholds"/>。
+            </para>
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PerformanceThresholds.#ctor(GameFramework.Diagnostics.PressureThresholds,GameFramework.Diagnostics.PressureThresholds,GameFramework.Diagnostics.PressureThresholds)">
+            <summary>创建三组阈值。构造期分配零字节。</summary>
+            <param name="cpu">CPU 比值阈值。</param>
+            <param name="gpu">GPU 比值阈值。</param>
+            <param name="memory">内存占用 ÷ 内存预算的比值阈值。</param>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceThresholds.Default">
+            <summary>
+            默认阈值：CPU 为 0.55 / 0.75 / 0.90，GPU 为 0.60 / 0.80 / 0.95，
+            内存为 0.65 / 0.85 / 0.95。每次读取都返回一份新结构体，不分配。
+            </summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceThresholds.Cpu">
+            <summary>CPU 比值阈值。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceThresholds.Gpu">
+            <summary>GPU 比值阈值。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PerformanceThresholds.Memory">
+            <summary>内存占用 ÷ 内存预算的比值阈值。</summary>
+        </member>
+        <member name="T:GameFramework.Diagnostics.PressureThresholds">
+            <summary>
+            单个指标的压力阈值，位于 Core.Diagnostics。保存 Elevated、High、Critical 三个比值，
+            由 <see cref="T:GameFramework.Diagnostics.PerformanceMonitor"/> 用的 <see cref="T:GameFramework.Diagnostics.PerformanceThresholds"/> 组合。
+            <para>
+            值类型，默认实例（三个字段都为 0）表示未配置阈值，此时 <see cref="M:GameFramework.Diagnostics.PressureThresholds.Classify(System.Single)"/> 始终返回
+            <see cref="F:GameFramework.Diagnostics.PerformancePressure.Normal"/>，不会因为零值误报 Critical。
+            正常构造会校验 <c>0 &lt;= Elevated &lt; High &lt; Critical</c>。
+            </para>
+            </summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PressureThresholds.#ctor(System.Single,System.Single,System.Single)">
+            <summary>创建一组单调递增的阈值。构造期分配零字节。</summary>
+            <param name="elevated">Elevated 的下界，必须大于等于 0。</param>
+            <param name="high">High 的下界，必须大于 <paramref name="elevated"/>。</param>
+            <param name="critical">Critical 的下界，必须大于 <paramref name="high"/>。</param>
+            <exception cref="T:System.ArgumentOutOfRangeException">
+            任一值为 NaN，或顺序不是 <c>0 &lt;= elevated &lt; high &lt; critical</c>。
+            </exception>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PressureThresholds.Elevated">
+            <summary>Elevated 的下界。未配置阈值的默认实例为 0。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PressureThresholds.High">
+            <summary>High 的下界。未配置阈值的默认实例为 0。</summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.PressureThresholds.Critical">
+            <summary>Critical 的下界。未配置阈值的默认实例为 0。</summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.PressureThresholds.Classify(System.Single)">
+            <summary>
+            把比值分成四级。未配置阈值（<see cref="P:GameFramework.Diagnostics.PressureThresholds.Critical"/> 小于等于 0）时始终返回
+            <see cref="F:GameFramework.Diagnostics.PerformancePressure.Normal"/>；配置后，负数、NaN 返回
+            <see cref="F:GameFramework.Diagnostics.PerformancePressure.Unknown"/>。
+            </summary>
+            <param name="value">指标比值，通常是 0..1。</param>
+            <returns>对应的压力等级。</returns>
+        </member>
+        <member name="T:GameFramework.Diagnostics.ProcessCpuSampler">
+            <summary>
+            进程 CPU 采样器，位于 Core.Diagnostics。用 <see cref="P:System.Diagnostics.Process.TotalProcessorTime"/> 的增量
+            除以墙钟增量和逻辑核数，得到进程 CPU 利用率；桌面和服务器可以直接使用。
+            <para>
+            构造时缓存当前进程并读取一次基线，属于启动期长生命分配；之后每次
+            <see cref="M:GameFramework.Diagnostics.ProcessCpuSampler.TryGetSample(GameFramework.Diagnostics.CpuSample@)"/> 只做一次时间读取和一次进程刷新，约一秒钟一次，属于冷路径。
+            平台不支持（例如部分 IL2CPP 目标）时构造不抛异常，<see cref="P:GameFramework.Diagnostics.ProcessCpuSampler.IsSupported"/> 返回 false。
+            </para>
+            <para>
+            只由主拍调用；不使用锁。本类型持有 <see cref="T:System.Diagnostics.Process"/>，由宿主调用 <see cref="M:GameFramework.Diagnostics.ProcessCpuSampler.Dispose"/> 释放。
+            </para>
+            </summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.ProcessCpuSampler._process">
+            <summary>缓存的当前进程。构造失败时为 null；由本类型 Dispose，不转移所有权。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.ProcessCpuSampler._processorCount">
+            <summary>逻辑处理器数量，用于把累计 CPU 时间换算成 0..1 以上的利用率。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.ProcessCpuSampler._timestampFrequency">
+            <summary><see cref="T:System.Diagnostics.Stopwatch"/> 每秒的计时器刻度数，构造时读取一次。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.ProcessCpuSampler._supported">
+            <summary>构造时是否成功建立基线。false 表示平台不支持或读取失败。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.ProcessCpuSampler._lastCpuSeconds">
+            <summary>上一次采样的累计 CPU 秒数。每次成功采样后更新。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.ProcessCpuSampler._lastTimestamp">
+            <summary>上一次采样的 <see cref="M:System.Diagnostics.Stopwatch.GetTimestamp"/> 值。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.ProcessCpuSampler._disposed">
+            <summary>是否已经释放。释放后 <see cref="P:GameFramework.Diagnostics.ProcessCpuSampler.IsSupported"/> 返回 false。</summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.ProcessCpuSampler.#ctor">
+            <summary>
+            缓存当前进程并建立 CPU 时间基线。桌面和服务器可用；平台不支持时静默降级为
+            <see cref="P:GameFramework.Diagnostics.ProcessCpuSampler.IsSupported"/> 返回 false，不抛异常。
+            </summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.ProcessCpuSampler.IsSupported">
+            <summary>当前平台是否能读进程 CPU 时间。释放后返回 false。</summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.ProcessCpuSampler.TryGetSample(GameFramework.Diagnostics.CpuSample@)">
+            <summary>
+            读取一次进程 CPU 利用率。计算两次调用之间的累计 CPU 时间增量除以墙钟增量和核数，
+            多核满载时接近 1。主拍调用；读取失败时返回 false，不抛异常。
+            </summary>
+            <param name="sample">成功时写入利用率；失败时写入默认值。</param>
+            <returns>成功换算时返回 true。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.ProcessCpuSampler.Dispose">
+            <summary>
+            释放缓存的进程句柄。只由宿主调用；重复调用是空操作。释放后不再取数。
+            </summary>
+        </member>
+        <member name="T:GameFramework.Diagnostics.ProcessMemorySampler">
+            <summary>
+            进程内存采样器，位于 Core.Diagnostics。读取 <see cref="P:System.Diagnostics.Process.WorkingSet64"/> 和
+            <c>GC.GetTotalMemory(false)</c>，给桌面和服务器提供工作集与托管堆数据。
+            <para>
+            构造时缓存当前进程，属于启动期长生命分配；每次采样做一次进程刷新，约一秒钟一次，属于冷路径。
+            平台不支持时构造不抛异常，<see cref="P:GameFramework.Diagnostics.ProcessMemorySampler.IsSupported"/> 返回 false，监控器会退回只看托管堆。
+            </para>
+            <para>
+            只由主拍调用；不使用锁。本类型持有 <see cref="T:System.Diagnostics.Process"/>，由宿主调用 <see cref="M:GameFramework.Diagnostics.ProcessMemorySampler.Dispose"/> 释放。
+            </para>
+            </summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.ProcessMemorySampler._process">
+            <summary>缓存的当前进程。构造失败时为 null；由本类型 Dispose，不转移所有权。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.ProcessMemorySampler._supported">
+            <summary>构造时是否成功取得进程句柄。false 表示平台不支持。</summary>
+        </member>
+        <member name="F:GameFramework.Diagnostics.ProcessMemorySampler._disposed">
+            <summary>是否已经释放。释放后 <see cref="P:GameFramework.Diagnostics.ProcessMemorySampler.IsSupported"/> 返回 false。</summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.ProcessMemorySampler.#ctor">
+            <summary>
+            缓存当前进程。读取失败时静默降级为 <see cref="P:GameFramework.Diagnostics.ProcessMemorySampler.IsSupported"/> 返回 false，不抛异常。
+            </summary>
+        </member>
+        <member name="P:GameFramework.Diagnostics.ProcessMemorySampler.IsSupported">
+            <summary>当前平台是否能读进程工作集。释放后返回 false。</summary>
+        </member>
+        <member name="M:GameFramework.Diagnostics.ProcessMemorySampler.TryGetSample(GameFramework.Diagnostics.MemorySample@)">
+            <summary>
+            读取一次进程内存。工作集来自 <see cref="P:System.Diagnostics.Process.WorkingSet64"/>，托管堆来自
+            <c>GC.GetTotalMemory(false)</c>；总分配、预留和物理内存不在本实现里填，保持 0。
+            主拍调用；读取失败时返回 false，不抛异常。
+            </summary>
+            <param name="sample">成功时写入内存数据；失败时写入默认值。</param>
+            <returns>成功读到工作集时返回 true。</returns>
+        </member>
+        <member name="M:GameFramework.Diagnostics.ProcessMemorySampler.Dispose">
+            <summary>
+            释放缓存的进程句柄。只由宿主调用；重复调用是空操作。释放后不再取数。
+            </summary>
+        </member>
+    </members>
+</doc>

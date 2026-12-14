@@ -1,0 +1,20 @@
+{
+    "name": "GameFramework.Unity.Editor",
+    "rootNamespace": "GameFramework.Unity.EditorTools",
+    "references": [
+        "GameFramework.Unity",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

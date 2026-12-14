@@ -1,0 +1,74 @@
+{
+  "runtimeTarget": {
+    "name": ".NETStandard,Version=v2.1/",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETStandard,Version=v2.1": {},
+    ".NETStandard,Version=v2.1/": {
+      "GameFramework.Runtime/1.0.0": {
+        "dependencies": {
+          "GameFramework.Core": "1.0.0",
+          "GameFramework.Core.Diagnostics": "1.0.0",
+          "GameFramework.Core.Net": "1.0.0"
+        },
+        "runtime": {
+          "GameFramework.Runtime.dll": {}
+        }
+      },
+      "GameFramework.Core/1.0.0": {
+        "runtime": {
+          "GameFramework.Core.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "GameFramework.Core.Diagnostics/1.0.0": {
+        "dependencies": {
+          "GameFramework.Core": "1.0.0"
+        },
+        "runtime": {
+          "GameFramework.Core.Diagnostics.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      },
+      "GameFramework.Core.Net/1.0.0": {
+        "dependencies": {
+          "GameFramework.Core": "1.0.0"
+        },
+        "runtime": {
+          "GameFramework.Core.Net.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "GameFramework.Runtime/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GameFramework.Core/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GameFramework.Core.Diagnostics/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "GameFramework.Core.Net/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

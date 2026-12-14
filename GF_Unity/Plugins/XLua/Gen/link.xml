@@ -1,0 +1,90 @@
+﻿
+
+<linker>
+
+	<assembly fullname="GameFramework.Runtime">
+	    <type fullname="GameFramework.Runtime.Time.TimeService" preserve="all"/>
+		<type fullname="GameFramework.Runtime.Diagnostics.DiagnosticsService" preserve="all"/>
+		<type fullname="GameFramework.Runtime.Pool.PoolService" preserve="all"/>
+		<type fullname="GameFramework.Runtime.Async.AsyncService" preserve="all"/>
+		<type fullname="GameFramework.Runtime.Event.EventService" preserve="all"/>
+		<type fullname="GameFramework.Runtime.Tag.TagService" preserve="all"/>
+		<type fullname="GameFramework.Runtime.Net.NetService" preserve="all"/>
+		<type fullname="GameFramework.Runtime.Net.RpcService" preserve="all"/>
+		
+	</assembly>
+
+	<assembly fullname="GameFramework.Unity">
+	    <type fullname="GameFramework.Unity.Resource.ResourceService" preserve="all"/>
+		<type fullname="GameFramework.Unity.Scene.SceneService" preserve="all"/>
+		<type fullname="GameFramework.Unity.Scene.SceneFlowService" preserve="all"/>
+		<type fullname="GameFramework.Unity.Audio.AudioService" preserve="all"/>
+		<type fullname="GameFramework.Unity.UI.UIService" preserve="all"/>
+		<type fullname="GameFramework.Unity.Coroutine.CoroutineService" preserve="all"/>
+		<type fullname="GameFramework.Unity.Lua.LuaBehaviour" preserve="all"/>
+		<type fullname="GameFramework.Unity.Audio.AudioHandle" preserve="all"/>
+		<type fullname="GameFramework.Unity.Audio.AudioMusicGroup" preserve="all"/>
+		<type fullname="GameFramework.Unity.Audio.AudioSpatialSettings" preserve="all"/>
+		<type fullname="GameFramework.Unity.Audio.AudioChannel" preserve="all"/>
+		<type fullname="GameFramework.Unity.Audio.AudioRolloff" preserve="all"/>
+		<type fullname="GameFramework.Unity.UI.UILayer" preserve="all"/>
+		<type fullname="GameFramework.Unity.Scene.SceneTransitionResult" preserve="all"/>
+		
+	</assembly>
+
+	<assembly fullname="UnityEngine.CoreModule">
+	    <type fullname="UnityEngine.AnimationCurve" preserve="all"/>
+		<type fullname="UnityEngine.Keyframe" preserve="all"/>
+		
+	</assembly>
+
+	<assembly fullname="GameFramework.Core">
+	    <type fullname="GameFramework.Logging.Log" preserve="all"/>
+		<type fullname="GameFramework.Logging.LogChannel" preserve="all"/>
+		<type fullname="GameFramework.Logging.LogLevel" preserve="all"/>
+		<type fullname="GameFramework.Timer.TimerType" preserve="all"/>
+		<type fullname="GameFramework.Time.TimeBoundaryKind" preserve="all"/>
+		<type fullname="GameFramework.Save.SaveLoadStatus" preserve="all"/>
+		
+	</assembly>
+
+	<assembly fullname="XLua">
+	    <type fullname="GameFramework.XLua.LuaTime" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaTimer" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaTimeSubscription" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaAsync" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaAsyncCall" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaAsyncGroup" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaEvent" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaEventSubscription" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaEventHandle" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaTag" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaNet" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaNetChannel" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaNetHandler" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaNetListener" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaRpc" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaRpcClient" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaRpcHandler" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaRpcCall" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaRpcContext" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaResource" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaScene" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaSceneFlow" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaUI" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaAudio" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaCoroutine" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaDiagnostics" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaPerformanceStats" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaPool" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaSave" preserve="all"/>
+		<type fullname="GameFramework.XLua.LuaScript" preserve="all"/>
+		
+	</assembly>
+
+	<assembly fullname="GameFramework.Core.Diagnostics">
+	    <type fullname="GameFramework.Diagnostics.PerformancePressure" preserve="all"/>
+		
+	</assembly>
+
+</linker>
